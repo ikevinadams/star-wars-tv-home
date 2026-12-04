@@ -2,6 +2,7 @@ package app.tvhome.starwars;
 
 import android.app.Activity;
 import android.app.SearchManager;
+import android.app.role.RoleManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -19,6 +20,8 @@ import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -64,13 +67,20 @@ public class MainActivity extends Activity {
         NAMES.put("ps5", "input:playstation");
     }
 
+    /** Set by the Home button helper when it brings the cockpit back. */
+    static final String EXTRA_HOME = "app.tvhome.starwars.HOME";
+    private static final int ASK_HOME = 1;
+    /** For the Home button helper: whether the cockpit is on screen, and when it last came to the front. */
+    static volatile boolean inFront;
+    static volatile long resumedAt;
+
     private WebView web;
     private boolean isHome;                                // started as the home screen
     private final Map<String, String> icons = new HashMap<>();
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        isHome = getIntent().hasCategory(Intent.CATEGORY_HOME);
+        isHome = asHome(getIntent());
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
 
         web = new WebView(this);
@@ -113,22 +123,37 @@ public class MainActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP)
-                // up a section (or out of the Customise panel); at the top, close, unless this is the home screen
-                web.evaluateJavascript("window.tvBack ? tvBack() : false", handled -> { if (!"true".equals(handled) && !isHome) finish(); });
+                // up a section (or out of a panel); at the top, close, unless this is the home screen
+                web.evaluateJavascript("window.tvBack ? tvBack() : false", handled -> {
+                    if (!"true".equals(handled) && !isHome && !HomeButtonService.isOn(this)) finish();
+                });
             return true;
         }
         return super.dispatchKeyEvent(e);
     }
 
-    /** Home pressed while we're the home screen: back to the cockpit. */
+    /** Home pressed while we're the home screen (or the helper brought us back): back to the cockpit. */
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) { isHome = true; web.evaluateJavascript("window.tvHome && tvHome()", null); }
+        if (asHome(intent)) { isHome = true; web.evaluateJavascript("window.tvHome && tvHome()", null); }
     }
 
+    private static boolean asHome(Intent i) { return i.hasCategory(Intent.CATEGORY_HOME) || i.getBooleanExtra(EXTRA_HOME, false); }
+
     // the page drops out of hyperspace when we're back from whatever it opened
-    @Override protected void onResume() { super.onResume(); web.onResume(); web.requestFocus(); web.evaluateJavascript("window.tvResume && tvResume()", null); }
-    @Override protected void onPause() { web.evaluateJavascript("window.tvPause && tvPause()", null); web.onPause(); super.onPause(); }
+    @Override protected void onResume() {
+        super.onResume();
+        inFront = true; resumedAt = SystemClock.uptimeMillis();
+        web.onResume(); web.requestFocus();
+        web.evaluateJavascript("window.tvResume && tvResume()", null);
+        web.evaluateJavascript("window.tvRefresh && tvRefresh()", null);   // back from the TV's Home or Accessibility settings
+    }
+    @Override protected void onPause() { inFront = false; web.evaluateJavascript("window.tvPause && tvPause()", null); web.onPause(); super.onPause(); }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == ASK_HOME) web.evaluateJavascript("window.tvRefresh && tvRefresh()", null);
+    }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     /** What the page can ask the TV to do. */
@@ -154,6 +179,8 @@ public class MainActivity extends Activity {
          *  game), rather than one of the TV's own tools. */
         @JavascriptInterface public String apps() {
             PackageManager pm = getPackageManager();
+            ResolveInfo settingsApp = pm.resolveActivity(new Intent(Settings.ACTION_SETTINGS), 0);
+            String settingsPkg = settingsApp != null ? settingsApp.activityInfo.packageName : "";
             Map<String, ApplicationInfo> found = new LinkedHashMap<>();
             for (String cat : new String[] { Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER }) {
                 for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) {
@@ -169,7 +196,7 @@ public class MainActivity extends Activity {
                 if (Build.VERSION.SDK_INT >= 26 && (ai.category == ApplicationInfo.CATEGORY_VIDEO || ai.category == ApplicationInfo.CATEGORY_AUDIO
                         || ai.category == ApplicationInfo.CATEGORY_GAME)) tool = false;
                 JSONObject o = obj("pkg", e.getKey(), "label", String.valueOf(ai.loadLabel(pm)));
-                try { o.put("media", !tool); } catch (JSONException ignored) { }
+                try { o.put("media", !tool); if (e.getKey().equals(settingsPkg)) o.put("settings", true); } catch (JSONException ignored) { }
                 list.add(o);
             }
             list.sort((a, b) -> a.optString("label").compareToIgnoreCase(b.optString("label")));
@@ -223,6 +250,45 @@ public class MainActivity extends Activity {
             return target.startsWith("input:") ? resolveInput(target.substring(6)) != null : installed(target);
         }
 
+        /** The TV's own Settings. */
+        @JavascriptInterface public void openSettings() {
+            runOnUiThread(() -> { if (!start(new Intent(Settings.ACTION_SETTINGS))) Toast.makeText(MainActivity.this, "This TV's Settings won't open from here", Toast.LENGTH_SHORT).show(); });
+        }
+
+        /** For "Make it your Home screen": {home: the TV's Home app is this one, helper: the Home button helper is on,
+         *  ask: how this TV lets an app ask to be Home ("role": Android 10's own dialog, "settings": a Home app setting, "": not at all)}. */
+        @JavascriptInterface public String homeState() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("home", isDefaultHome());
+                o.put("helper", HomeButtonService.isOn(MainActivity.this));
+                o.put("ask", howToAsk());
+            } catch (JSONException ignored) { }
+            return o.toString();
+        }
+
+        /** Ask the TV to make this its Home app; the page hears back through tvRefresh(). */
+        @JavascriptInterface public void askHome() {
+            runOnUiThread(() -> {
+                String how = howToAsk();
+                if ("role".equals(how) && Build.VERSION.SDK_INT >= 29) {
+                    try {
+                        startActivityForResult(((RoleManager) getSystemService(Context.ROLE_SERVICE)).createRequestRoleIntent(RoleManager.ROLE_HOME), ASK_HOME);
+                        return;
+                    } catch (RuntimeException ignored) { }
+                }
+                if (!start(new Intent(Settings.ACTION_HOME_SETTINGS))) Toast.makeText(MainActivity.this, "This TV doesn't let apps ask to be Home", Toast.LENGTH_LONG).show();
+            });
+        }
+
+        /** The TV's Accessibility settings, where the Home button helper is turned on. */
+        @JavascriptInterface public void helperSettings() {
+            runOnUiThread(() -> {
+                if (!start(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) && !start(new Intent(Settings.ACTION_SETTINGS)))
+                    Toast.makeText(MainActivity.this, "Open Settings, then Accessibility", Toast.LENGTH_LONG).show();
+            });
+        }
+
         /** The Customise panel's choices, kept with the app (the page's own storage is a fallback). */
         @JavascriptInterface public String loadConfig() { return prefs().getString("config", ""); }
         @JavascriptInterface public void saveConfig(String json) { prefs().edit().putString("config", json).apply(); }
@@ -240,6 +306,26 @@ public class MainActivity extends Activity {
     }
 
     private SharedPreferences prefs() { return getSharedPreferences("starwars", MODE_PRIVATE); }
+
+    private static final Intent HOME = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+
+    /** Whether Home opens this app now. */
+    private boolean isDefaultHome() {
+        ResolveInfo r = getPackageManager().resolveActivity(HOME, PackageManager.MATCH_DEFAULT_ONLY);
+        return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
+    }
+
+    /** How this TV lets an app ask to be its Home app: "role" (Android 10 and later), "settings" (a Home app setting), or "". */
+    private String howToAsk() {
+        PackageManager pm = getPackageManager();
+        if (pm.queryIntentActivities(new Intent(HOME).setPackage(getPackageName()), 0).isEmpty()) return "";   // a test build: no home entry
+        if (Build.VERSION.SDK_INT >= 29) {
+            RoleManager rm = (RoleManager) getSystemService(Context.ROLE_SERVICE);
+            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME) && !rm.isRoleHeld(RoleManager.ROLE_HOME)
+                    && rm.createRequestRoleIntent(RoleManager.ROLE_HOME).resolveActivity(pm) != null) return "role";
+        }
+        return new Intent(Settings.ACTION_HOME_SETTINGS).resolveActivity(pm) != null ? "settings" : "";
+    }
 
     private static String alias(String target) { String t = NAMES.get(target); return t != null ? t : target; }
 

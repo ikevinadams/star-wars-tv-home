@@ -52,5 +52,18 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
+
+        <!-- The optional Home button helper: off until the person turns it on in Settings > Accessibility. It brings
+             the cockpit back when the TV's own home screen comes up, for TVs that keep the Home button for themselves. -->
+        <service
+            android:name=".HomeButtonService"
+            android:exported="true"
+            android:label="@string/helper_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/home_button_service" />
+        </service>
     </application>
 </manifest>

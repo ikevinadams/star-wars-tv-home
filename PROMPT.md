@@ -61,10 +61,15 @@ THEN
   and on Android 7 to 9:
   adb shell cmd package set-home-activity app.tvhome.starwars/.HomeAlias
   Tell me the command that switches back.
+  Then, after the same remote check, press Home once and take a screenshot. If Home still goes to the TV's own home
+  screen, turn on Star Wars TV's Home button helper instead of disabling the stock launcher: add
+  app.tvhome.starwars/.HomeButtonService to the list that adb shell settings get secure enabled_accessibility_services
+  prints (colon-separated, keeping the others; if it prints null, it's the only one), then set accessibility_enabled
+  to 1. Check Home again.
 - Check it on the TV with screenshots (adb exec-out screencap -p): the cockpit with my apps, the Jedi Temple, the camp
   and the bridge. Open one title and check it lands where it should.
-- Finish by telling me how to change things later (in the cockpit, press Up, then OK on Customise), and remind me to
-  turn USB / Network debugging off.
+- Finish by telling me how to change things later (in the cockpit, press Up, Right to Customise, then OK; All apps is
+  the first icon there), and remind me to turn USB / Network debugging off.
 
 RULES
 - Don't uninstall or disable anything on my TV, and don't change its settings beyond making Star Wars TV the home

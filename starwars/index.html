@@ -50,6 +50,11 @@
           text-shadow: 0 0 10px rgba(255,160,80,.6); }
   #cust svg { width: 34px; height: 34px; filter: drop-shadow(0 0 6px rgba(255,150,60,.7)); }
   #cust.on { opacity: 1; }
+  #cust { gap: 34px; }
+  #cust .ci { display: flex; align-items: center; gap: 14px; opacity: .45; transition: opacity .2s; }
+  #cust .ci span { display: none; }                               /* only the picked one says what it is */
+  #cust .ci.f { opacity: 1; }
+  #cust .ci.f span { display: inline; }
 
   /* ---------------------------------------------------------------- the saga: six lightsabers on a rack, one for each film */
   #saga { transform: translate3d(0,1080px,0); background: #050608 url(img/hall.jpg) 0 0 / 1920px 1080px no-repeat; }    /* a hall in the Jedi Temple */
@@ -128,38 +133,51 @@
   #opening .t { font-size: 58px; font-weight: 200; letter-spacing: .06em; color: #e8f6ff; }
 
   /* ---------------------------------------------------------------- Customise: the apps in the cockpit, and where the films open */
-  #custom { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none;
+  .panel { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none;
             background: radial-gradient(ellipse at 50% 22%, #0c1824, #020407 72%); }
-  #custom.open { display: block; }
-  #custom .box { position: absolute; left: 150px; width: 1620px; top: 70px; bottom: 60px; }
-  #custom .h { font-size: 54px; font-weight: 200; letter-spacing: .04em; color: #e8f6ff; }
-  #custom .sub { font-size: 23px; opacity: .7; margin-top: 12px; letter-spacing: .02em; }
-  #custom .lab { margin-top: 34px; font-size: 17px; font-weight: 500; letter-spacing: .34em; text-transform: uppercase; color: #ffd2a0; }
-  #custom .grid { margin-top: 16px; height: 424px; overflow: hidden; padding: 2px 6px; margin-left: -6px; }
-  #custom .rows { display: grid; grid-template-columns: repeat(6, 254px); gap: 18px; transition: transform .25s; }
-  #custom .tile { position: relative; height: 124px; border-radius: 12px; background: rgba(143,220,255,.05); border: 2px solid rgba(143,220,255,.16);
+  .panel.open { display: block; }
+  .panel .box { position: absolute; left: 150px; width: 1620px; top: 70px; bottom: 60px; }
+  .panel .h { font-size: 54px; font-weight: 200; letter-spacing: .04em; color: #e8f6ff; }
+  .panel .sub { font-size: 23px; opacity: .7; margin-top: 12px; letter-spacing: .02em; }
+  .panel .lab { margin-top: 34px; font-size: 17px; font-weight: 500; letter-spacing: .34em; text-transform: uppercase; color: #ffd2a0; }
+  .panel .grid { margin-top: 16px; height: 424px; overflow: hidden; padding: 2px 6px; margin-left: -6px; }
+  .panel .rows { display: grid; grid-template-columns: repeat(6, 254px); gap: 18px; transition: transform .25s; }
+  .panel .tile { position: relative; height: 124px; border-radius: 12px; background: rgba(143,220,255,.05); border: 2px solid rgba(143,220,255,.16);
                   overflow: hidden; transition: transform .15s, box-shadow .15s; }
-  #custom .tile img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: .8; }
-  #custom .tile img.icon { left: 50%; top: 14px; width: 60px; height: 60px; margin-left: -30px; object-fit: contain; opacity: 1; }
-  #custom .tile .t { position: absolute; left: 14px; right: 14px; bottom: 10px; font-size: 20px; white-space: nowrap; overflow: hidden;
+  .panel .tile img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: .8; }
+  .panel .tile img.icon { left: 50%; top: 14px; width: 60px; height: 60px; margin-left: -30px; object-fit: contain; opacity: 1; }
+  .panel .tile .t { position: absolute; left: 14px; right: 14px; bottom: 10px; font-size: 20px; white-space: nowrap; overflow: hidden;
                      text-overflow: ellipsis; text-align: center; }
-  #custom .tile.banner .t { left: 0; right: 0; bottom: 0; padding: 22px 14px 8px; font-size: 17px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.8)); }
-  #custom .tile .n { position: absolute; right: 10px; top: 9px; width: 34px; height: 34px; border-radius: 50%; background: #ffb35c; color: #1a1006;
+  .panel .tile.banner .t { left: 0; right: 0; bottom: 0; padding: 22px 14px 8px; font-size: 17px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.8)); }
+  .panel .tile .n { position: absolute; right: 10px; top: 9px; width: 34px; height: 34px; border-radius: 50%; background: #ffb35c; color: #1a1006;
                      font-size: 20px; font-weight: 600; line-height: 34px; text-align: center; display: none; }
-  #custom .tile.sel { border-color: #ffb35c; background: rgba(255,179,92,.1); }
-  #custom .tile.sel .n { display: block; }
-  #custom .films { margin-top: 16px; display: flex; gap: 14px; flex-wrap: wrap; }
-  #custom .pill, #custom .btn { padding: 12px 22px; border-radius: 40px; border: 2px solid rgba(143,220,255,.28); font-size: 20px; transition: transform .15s, box-shadow .15s; }
-  #custom .pill.sel { background: #ffb35c; color: #1a1006; border-color: #ffb35c; }
-  #custom .pill i { font-style: normal; opacity: .6; }
-  #custom .btns { position: absolute; left: 0; bottom: 0; display: flex; gap: 22px; }
-  #custom .btn { font-size: 23px; padding: 14px 44px; border-color: rgba(143,220,255,.45); }
-  #custom .foc { box-shadow: 0 0 0 4px #8fdcff, 0 0 30px rgba(143,220,255,.45); transform: scale(1.04); }
-  #custom .note { position: absolute; right: 0; bottom: 18px; font-size: 22px; opacity: .8; color: #ffd2a0; }
+  .panel .tile.sel { border-color: #ffb35c; background: rgba(255,179,92,.1); }
+  .panel .tile.sel .n { display: block; }
+  .panel .films { margin-top: 16px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .panel .pill, .panel .btn { padding: 12px 22px; border-radius: 40px; border: 2px solid rgba(143,220,255,.28); font-size: 20px; transition: transform .15s, box-shadow .15s; }
+  .panel .pill.sel { background: #ffb35c; color: #1a1006; border-color: #ffb35c; }
+  .panel .pill i { font-style: normal; opacity: .6; }
+  .panel .btns { position: absolute; left: 0; bottom: 0; display: flex; gap: 22px; }
+  .panel .btn { font-size: 23px; padding: 14px 44px; border-color: rgba(143,220,255,.45); }
+  .panel .foc { box-shadow: 0 0 0 4px #8fdcff, 0 0 30px rgba(143,220,255,.45); transform: scale(1.04); }
+  .panel .note { position: absolute; right: 0; bottom: 18px; font-size: 22px; opacity: .8; color: #ffd2a0; }
 
   /* ---- the TV (window.TV or ?tv): no blend modes (the spills sit in their own masked group, so screen over nothing
      is the same as plain transparency there) */
   body.tv .spill { mix-blend-mode: normal; }
+  /* All apps: five rows of tiles (a tile is 128 px with its border) */
+  #apps .grid { height: 716px; }
+  .tile .gl { position: absolute; left: 50%; top: 18px; width: 54px; height: 54px; margin-left: -27px; }
+  /* Make it your Home screen */
+  #homeSet .step { margin-top: 40px; display: flex; align-items: center; gap: 34px; max-width: 1500px; }
+  #homeSet .step .k { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 2px solid #ffb35c; color: #ffb35c;
+                      font-size: 28px; line-height: 56px; text-align: center; box-sizing: border-box; }
+  #homeSet .step.done .k { background: #ffb35c; color: #140d05; }
+  #homeSet .step .w { flex: 1; }
+  #homeSet .step .t { font-size: 30px; color: #e8f6ff; }
+  #homeSet .step .d { margin-top: 8px; font-size: 21px; line-height: 1.45; opacity: .72; }
+  #homeSet .step .s { flex: none; font-size: 21px; letter-spacing: .06em; color: #ffb35c; min-width: 300px; text-align: right; }
+  #homeSet .step .btn { display: inline-block; }
 </style>
 </head>
 <body>
@@ -177,7 +195,7 @@
     <div id="cockpit"><img id="frame" alt=""></div>
     <div id="hud">
       <div id="clock"><div class="t"></div><div class="d"></div></div>
-      <div id="cust"><svg viewBox="0 0 24 24" fill="none" stroke="#ffae55" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.2 2.7-.6.6 2.7 2.4 1.3-1 2.6 1 2.6-2.4 1.3-.6 2.7-2.7-.6L12 21.2l-1.6-2.2-2.7.6-.6-2.7-2.4-1.3 1-2.6-1-2.6 2.4-1.3.6-2.7 2.7.6z"/></svg>Customise</div>
+      <div id="cust"><div class="ci" data-a="apps"><svg viewBox="0 0 24 24" fill="none" stroke="#ffae55" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>All apps</span></div><div class="ci" data-a="inputs"><svg viewBox="0 0 24 24" fill="none" stroke="#ffae55" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h11M10 8l4 4-4 4"/></svg><span>Inputs</span></div><div class="ci" data-a="customise"><svg viewBox="0 0 24 24" fill="none" stroke="#ffae55" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.2 2.7-.6.6 2.7 2.4 1.3-1 2.6 1 2.6-2.4 1.3-.6 2.7-2.7-.6L12 21.2l-1.6-2.2-2.7.6-.6-2.7-2.4-1.3 1-2.6-1-2.6 2.4-1.3.6-2.7 2.7.6z"/></svg><span>Customise</span></div></div>
     </div>
   </section>
 
@@ -218,14 +236,32 @@
   <div id="opening"><div class="t"></div></div>
 
   <!-- ============================================================ CUSTOMISE (Up in the cockpit) -->
-  <div id="custom"><div class="box">
+  <div id="custom" class="panel"><div class="box">
     <div class="h">Customise your cockpit</div>
-    <div class="sub">Pick up to six apps for the cockpit, in the order you want them, then where the films and series open. Up in the cockpit brings you back here.</div>
+    <div class="sub">Pick up to six apps for the cockpit, in the order you want them, then where the films and series open. Up in the cockpit, then Customise, brings you back here.</div>
     <div class="lab">The apps</div>
     <div class="grid"><div class="rows"></div></div>
     <div class="lab">The films and series open in</div>
     <div class="films"></div>
-    <div class="btns"><div class="btn">Done</div><div class="btn">Start again</div></div>
+    <div class="btns"><div class="btn">Done</div><div class="btn">Start again</div><div class="btn">Make it your Home screen</div></div>
+    <div class="note"></div>
+  </div></div>
+
+  <!-- ============================================================ ALL APPS (Up, then All apps or Inputs) -->
+  <div id="apps" class="panel"><div class="box">
+    <div class="h">All apps</div>
+    <div class="sub"></div>
+    <div class="grid"><div class="rows"></div></div>
+    <div class="note"></div>
+  </div></div>
+
+  <!-- ============================================================ MAKE IT HOME (from Customise) -->
+  <div id="homeSet" class="panel"><div class="box">
+    <div class="h">Make Star Wars TV your Home screen</div>
+    <div class="sub">So the remote's Home button always brings you back to the cockpit.</div>
+    <div class="step" id="hs1"><div class="k">1</div><div class="w"><div class="t">Set it as the TV's Home app</div><div class="d"></div></div><div class="s"></div></div>
+    <div class="step" id="hs2"><div class="k">2</div><div class="w"><div class="t">Turn on the Home button helper</div><div class="d"></div></div><div class="s"></div></div>
+    <div class="btns"><div class="btn">Done</div></div>
     <div class="note"></div>
   </div></div>
 </div>
@@ -256,8 +292,8 @@ const HAS_TV = !!window.TV;
 const SIM = {
   apps: [["com.amazon.amazonvideo.livingroom", "Prime Video"], ["com.apple.atve.androidtv.appletv", "Apple TV"], ["com.disney.disneyplus", "Disney+"],
          ["in.startv.hotstar", "JioHotstar"], ["com.wbd.stream", "Max"], ["com.netflix.ninja", "Netflix"], ["com.plexapp.android", "Plex"],
-         ["com.spotify.tv.android", "Spotify"], ["com.google.android.youtube.tv", "YouTube"], ["com.android.tv.settings", "Settings", false],
-         ["com.mediatek.factorymenu", "Factory Menu", false]].map(([pkg, label, media]) => ({ pkg, label, media: media !== false })),
+         ["com.spotify.tv.android", "Spotify"], ["com.google.android.youtube.tv", "YouTube"], ["com.android.tv.settings", "Settings", false, true],
+         ["com.mediatek.factorymenu", "Factory Menu", false]].map(([pkg, label, media, settings]) => ({ pkg, label, media: media !== false, settings: !!settings })),
   inputs: [{ id: "hdmi1", label: "HDMI 1" }, { id: "hdmi3", label: "PlayStation 5 · HDMI 3" }],
 };
 const parse = (j, d) => { try { return JSON.parse(j) || d; } catch (e) { return d; } };
@@ -1000,10 +1036,13 @@ addEventListener("keydown", e => {
   if (k.startsWith("Arrow") || k === "Enter") e.preventDefault();
   if (k === "c" || k === "C") { location.hash = /cockpit2/.test(location.hash) ? "" : "cockpit2"; location.reload(); return; }
   if (custom.open) return customKey(k);
+  if (allApps.open) return appsKey(k);
+  if (homeSet.open) return homeKey(k);
   if (jumping || back) return;
   const up = k === "ArrowUp", down = k === "ArrowDown", ok = k === "Enter" || k === " ", backKey = k === "Escape" || k === "Backspace";
-  if (section === 0 && custOn) {                                       // Customise is showing at the top
-    if (ok) openCustom(); else if (backKey || (k.startsWith("Arrow") && !up)) setCust(false);
+  if (section === 0 && custOn) {                                       // the row at the top: All apps, Inputs, Customise
+    if (ok) topAction(CIS[custAt].dataset.a); else if (k === "ArrowLeft") custMove(-1); else if (k === "ArrowRight") custMove(1);
+    else if (backKey || down) setCust(false);
   } else if (section === 0) {
     if (k === "ArrowRight") focusApp(app + 1);
     else if (k === "ArrowLeft") focusApp(app - 1);
@@ -1031,18 +1070,31 @@ addEventListener("keydown", e => {
 });
 window.tvBack = () => {
   if (custom.open) { closeCustom(); return true; }
+  if (allApps.open) { closeApps(); return true; }
+  if (homeSet.open) { closeHome(); return true; }
   if (custOn) { setCust(false); return true; }
   if (jumping) return true; if (section > 0) { section--; return true; } return false;
 };
-window.tvHome = () => { if (custom.open) closeCustom(); setCust(false); section = 0; };   // the remote's Home button, when this is the home screen
+window.tvHome = () => {                                     // the remote's Home button, when this is the home screen
+  if (custom.open) closeCustom(); if (allApps.open) closeApps(); if (homeSet.open) closeHome(); setCust(false); section = 0;
+};
+window.tvRefresh = () => { if (homeSet.open) drawHome(); };  // back from the TV's Home or Accessibility settings
 
 // ================================================================ CUSTOMISE
 // Every app on the TV and every HDMI port, as tiles: OK picks one for the cockpit (numbered in order, six at most) or drops
 // it. Below, where the films and series open: an app with direct links in config.js, the TV's own search, or the search of
 // any app picked. Done (or Back) keeps the choices; Start again goes back to config.js.
-let custOn = false;
-function setCust(on) { custOn = on; $("#cust").classList.toggle("on", on); css($("#reticle"), "visibility", on ? "hidden" : "visible"); }
-tap($("#cust"), () => openCustom());
+// Up shows a row at the top: All apps, Inputs (the TV's HDMI ports) and Customise; Left/Right picks, OK opens.
+if (!tvInputs().length) $('#cust .ci[data-a="inputs"]').remove();     // a TV box or stick with no HDMI inputs of its own
+const CIS = [...document.querySelectorAll("#cust .ci")];
+let custOn = false, custAt = 0;
+function setCust(on) { custOn = on; if (on) custAt = 0; $("#cust").classList.toggle("on", on); custMove(0); css($("#reticle"), "visibility", on ? "hidden" : "visible"); }
+function custMove(d) { custAt = clamp(custAt + d, 0, CIS.length - 1); CIS.forEach((el, i) => el.classList.toggle("f", i === custAt)); }
+function topAction(a) { if (a === "apps") openApps(false); else if (a === "inputs") openApps(true); else openCustom(); }
+CIS.forEach(el => tap(el, () => topAction(el.dataset.a)));
+const panelOpen = () => custom.open || allApps.open || homeSet.open;
+const SECTIONS = ["#home", "#saga", "#mando", "#dark"];
+const showSections = on => SECTIONS.forEach(id => css($(id), "visibility", on ? "visible" : "hidden"));
 if (!TVMODE) $("#cust").style.cursor = "pointer";
 const NAMES = { "in.startv.hotstar": "JioHotstar", "com.netflix.ninja": "Netflix", "com.amazon.amazonvideo.livingroom": "Prime Video",
                 "com.disney.disneyplus": "Disney+", "com.google.android.youtube.tv": "YouTube", "com.apple.atve.androidtv.appletv": "Apple TV" };
@@ -1134,11 +1186,12 @@ function customKey(k) {
     else if (k === "ArrowDown") custom.zone = 2;
     else if (k === "Enter" || k === " ") custom.films = custom.pills[custom.fi][0];
   } else {
-    if (k === "ArrowRight") custom.bi = 1;
-    else if (k === "ArrowLeft") custom.bi = 0;
+    if (k === "ArrowRight") custom.bi = Math.min(2, custom.bi + 1);
+    else if (k === "ArrowLeft") custom.bi = Math.max(0, custom.bi - 1);
     else if (k === "ArrowUp") custom.zone = 1;
     else if (k === "Enter" || k === " ") {
       if (custom.bi === 0) return closeCustom();
+      if (custom.bi === 2) { closeCustom(); return openHome(); }
       custom.pick = DEFAULTS.dock.map(e => tileKeyFor(e, custom.tiles)).filter(Boolean).slice(0, 6);
       custom.films = DEFAULTS.films; note("Back to the starting apps.");
     }
@@ -1152,7 +1205,119 @@ function closeCustom() {
   custom.open = false; $("#custom").classList.remove("open");
   for (const id of ["#home", "#saga", "#mando", "#dark"]) css($(id), "visibility", "visible");
   buildMarks(); pan.x = app; pan.v = 0; navText();
+  firstRunHome();
 }
+let homeAsked = false;
+function firstRunHome() {                                    // the very first time, on from Customise to making it the Home screen
+  if (!firstRun || homeAsked) return; homeAsked = true;
+  const h = homeState(); if (!h.home && !h.helper) openHome();
+}
+
+// ================================================================ ALL APPS
+// Every app on the TV (the ones you watch or play first, then its HDMI inputs and its own tools) and the TV's own
+// Settings, as tiles: OK opens one. Inputs shows only the HDMI inputs.
+const allApps = { open: false, tiles: [], els: [], gi: 0, scroll: 0 };
+const ICON = path => `<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="#ffae55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+function openApps(inputsOnly) {
+  setCust(false);
+  const apps = tvApps(), inputs = tvInputs();
+  const tile = a => ({ key: a.pkg, label: a.label, pkg: a.pkg });
+  const ins = inputs.map(i => ({ key: "input:" + i.id, label: i.label.split(" · ")[0], sub: i.label, input: i }));
+  allApps.tiles = inputsOnly ? ins
+    : [{ key: "settings", label: "TV settings" }].concat(apps.filter(a => a.media !== false).map(tile), ins,
+                                                         apps.filter(a => a.media === false && !a.settings).map(tile));   // its Settings app is the first tile
+  allApps.gi = 0; allApps.scroll = 0;
+  $("#apps .h").textContent = inputsOnly ? "Inputs" : "All apps";
+  $("#apps .sub").textContent = inputsOnly ? "OK switches the TV to that input. Customise can put one with your apps."
+                                           : "OK opens one. To put an app with your favourites, use Customise, next to All apps.";
+  const rows = $("#apps .rows");
+  rows.innerHTML = allApps.tiles.map(t => `<div class="tile">${t.key === "settings" ? ICON('<circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.2 2.7-.6.6 2.7 2.4 1.3-1 2.6 1 2.6-2.4 1.3-.6 2.7-2.7-.6L12 21.2l-1.6-2.2-2.7.6-.6-2.7-2.4-1.3 1-2.6-1-2.6 2.4-1.3.6-2.7 2.7.6z"/>') : t.input ? ICON('<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h11M10 8l4 4-4 4"/>') : ""}<div class="t">${esc(t.input ? t.sub : t.label)}</div></div>`).join("");
+  allApps.els = [...rows.children];
+  if (!TVMODE) allApps.els.forEach((el, i) => el.addEventListener("click", () => { allApps.gi = i; appsKey("Enter"); }));
+  allApps.open = true; $("#apps").classList.add("open");
+  showSections(false);
+  drawApps();
+  // the apps' own banners or icons, a few at a time so the panel opens at once
+  let q = allApps.tiles.map((t, i) => [t, i]).filter(([t]) => t.pkg && HAS_TV);
+  const more = () => {
+    if (!allApps.open || !q.length) return;
+    q.splice(0, 4).forEach(([t, i]) => {
+      const u = TV.icon(t.pkg); if (!u) return;
+      const img = document.createElement("img"), banner = u.startsWith("banner:"); img.className = banner ? "" : "icon";
+      img.src = u.slice(u.indexOf(":") + 1); allApps.els[i].prepend(img);
+      if (banner) allApps.els[i].classList.add("banner");
+    });
+    setTimeout(more, 30);
+  };
+  more();
+}
+function drawApps() {
+  allApps.els.forEach((el, i) => el.classList.toggle("foc", allApps.gi === i));
+  const row = Math.floor(allApps.gi / COLS);                  // five rows show; the grid scrolls a row (a tile with its border, and the gap) at a time
+  allApps.scroll = clamp(allApps.scroll, row - 4, row);
+  $("#apps .rows").style.transform = `translateY(${-allApps.scroll * 146}px)`;
+}
+function appsKey(k) {
+  const n = allApps.tiles.length;
+  if (k === "Escape" || k === "Backspace") return closeApps();
+  if (k === "Enter" || k === " ") {
+    const t = allApps.tiles[allApps.gi]; if (!t) return;
+    closeApps();
+    if (!window.TV) return;
+    if (t.key === "settings") TV.openSettings(); else TV.launch(t.key);
+    return;
+  }
+  if (k === "ArrowRight" && allApps.gi + 1 < n && (allApps.gi + 1) % COLS) allApps.gi++;
+  else if (k === "ArrowLeft" && allApps.gi % COLS) allApps.gi--;
+  else if (k === "ArrowUp" && allApps.gi >= COLS) allApps.gi -= COLS;
+  else if (k === "ArrowDown") { if (allApps.gi + COLS < n) allApps.gi += COLS; else if (Math.floor(allApps.gi / COLS) < Math.floor((n - 1) / COLS)) allApps.gi = n - 1; }
+  drawApps();
+}
+function closeApps() { allApps.open = false; $("#apps").classList.remove("open"); showSections(true); }
+
+// ================================================================ MAKE IT HOME
+// 1. Ask the TV to make Star Wars TV its Home app (Android 10 and later ask with their own dialog; older TVs may have a Home app
+//    setting). 2. Many TVs still send the Home button to their own home screen; the optional helper (an accessibility
+//    service the person turns on in the TV's Settings) brings the cockpit back whenever that screen comes up.
+const homeSet = { open: false, items: [], fi: 0 };
+const homeState = () => HAS_TV ? parse(TV.homeState(), {}) : (window.SIM_HOME || { home: false, ask: "role", helper: false });
+function openHome() {
+  setCust(false);
+  homeSet.open = true; homeSet.fi = 0; $("#homeSet").classList.add("open");
+  showSections(false);
+  drawHome();
+}
+function drawHome() {
+  const h = homeState(), s1 = $("#hs1"), s2 = $("#hs2");
+  s1.classList.toggle("done", !!h.home); s2.classList.toggle("done", !!h.helper);
+  s1.querySelector(".d").textContent = h.home ? "The TV now opens Star Wars TV for Home."
+    : h.ask ? "The TV asks you once. Pick Star Wars TV, and Always if it asks."
+    : "This TV doesn't let apps ask for it. Step 2 does the same job.";
+  s1.querySelector(".s").innerHTML = h.home ? "✓ Done" : h.ask ? `<div class="btn" data-a="ask">${h.ask === "role" ? "Ask the TV" : "Open Home settings"}</div>` : "";
+  s2.querySelector(".d").textContent = h.helper ? "On. Whenever the TV's own home screen comes up, the cockpit comes straight back. It only notices which screen opens; it never reads what's on it. Turn it off in the same place."
+    : "If Home still goes to the TV's own home screen (Google TV, Xiaomi, Fire TV and others keep it): in Settings, open Accessibility, pick Star Wars TV Home button and turn it on. It only notices which screen opens; it never reads what's on it.";
+  s2.querySelector(".s").innerHTML = h.helper ? "✓ On" : `<div class="btn" data-a="helper">Open Accessibility settings</div>`;
+  homeSet.items = [...document.querySelectorAll("#homeSet .step .btn, #homeSet .btns .btn")];
+  homeSet.fi = clamp(homeSet.fi, 0, homeSet.items.length - 1);
+  homeSet.items.forEach((b, i) => {
+    b.classList.toggle("foc", i === homeSet.fi);
+    if (!TVMODE) b.onclick = () => { homeSet.fi = i; homeKey("Enter"); };
+  });
+}
+function homeKey(k) {
+  if (k === "Escape" || k === "Backspace") return closeHome();
+  if (k === "ArrowDown" || k === "ArrowRight") homeSet.fi = Math.min(homeSet.items.length - 1, homeSet.fi + 1);
+  else if (k === "ArrowUp" || k === "ArrowLeft") homeSet.fi = Math.max(0, homeSet.fi - 1);
+  else if (k === "Enter" || k === " ") {
+    const a = homeSet.items[homeSet.fi].dataset.a;
+    if (!a) return closeHome();                                // Done
+    if (!HAS_TV) { const h = homeState(); window.SIM_HOME = Object.assign(h, a === "ask" ? { home: true } : { helper: true }); }   // the preview pretends
+    else if (a === "ask") TV.askHome();
+    else if (a === "helper") TV.helperSettings();
+  }
+  drawHome();
+}
+function closeHome() { homeSet.open = false; $("#homeSet").classList.remove("open"); showSections(true); }
 let wheelAt = 0;
 addEventListener("wheel", e => { const n = performance.now(); if (n - wheelAt < 600 || Math.abs(e.deltaY) < 8) return; wheelAt = n; section = clamp(section + Math.sign(e.deltaY), 0, 3); }, { passive: true });
 
@@ -1169,7 +1334,7 @@ function frame(now) {
       perf = { n: 0, sum: 0, worst: 0, slow: 0, at: now };
     }
   }
-  if (warm || custom.open) return requestAnimationFrame(frame);          // the pictures are still decoding, or the Customise panel covers it all
+  if (warm || panelOpen()) return requestAnimationFrame(frame);          // the pictures are still decoding, or the Customise panel covers it all
   updateJump(dt); updateReturn(dt);
   if (!jumping && !back) {
     ship.boost = Math.max(0, ship.boost - dt * 1.25);                                  // the burst fades over about 0.8 s

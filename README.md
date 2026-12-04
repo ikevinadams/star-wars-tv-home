@@ -34,12 +34,15 @@ Google and Apple. The cockpit, the hall, the camp and the bridge with its views 
 
 ## Make it yours
 
-In the cockpit, press **Up**: **Customise** lights up at the top. Press **OK**. (It also opens by itself the first time.)
+In the cockpit, press **Up**: three icons light up at the top. **All apps** has every app on the TV, its HDMI inputs
+and TV settings; **Inputs** just the HDMI inputs; **Customise** opens the panel below (it also opens by itself the
+first time). Left / Right picks one, OK opens it.
 
 - **The cockpit:** up to six of your TV's apps and HDMI inputs, in the order you pick them. Netflix, Prime Video,
   JioHotstar, YouTube, Apple TV and a PlayStation show their logos; any other app shows its name.
 - **Where the films and series open:** JioHotstar straight into each title (India), **your TV's own search** (on Google
   TV it lists where each title streams in your country), or the search of any app you picked.
+- **Make it your Home screen:** so the remote's Home button always comes back here (see [Install](#install)).
 
 To send the titles straight into another service, add its links to `starwars/config.js` and rebuild, or let
 [PROMPT.md](PROMPT.md) find them for your country. Details in [GUIDE.md](GUIDE.md), section 6.
@@ -62,9 +65,13 @@ It's signed with certificate SHA-256 `71ca03bf2509b6188e931f98d0dc5eade9d73f610c
 as [Hogwarts TV](https://github.com/ikevinadams/hogwarts-tv-home)); check it with
 `apksigner verify --print-certs "Star-Wars-TV.apk"`.
 
-To make it the home screen on Android 10 or newer, `adb shell cmd role add-role-holder android.app.role.HOME app.tvhome.starwars 0`;
-on Android 7 to 9, `adb shell cmd package set-home-activity app.tvhome.starwars/.HomeAlias`. To switch back, run the same
-command with your old launcher's package, or uninstall Star Wars TV. More ways, and the details, in [GUIDE.md](GUIDE.md).
+**To make it the home screen**, do it on the TV: Customise, then **Make it your Home screen**. It asks the TV to make
+Star Wars TV the Home app (Android 10 and newer ask with their own dialog), and for TVs that keep the Home button for
+their own launcher (Google TV, Xiaomi, Fire TV and others) it offers the **Home button helper**: turned on in Settings
+→ Accessibility, it brings Star Wars TV back whenever the TV's own home screen comes up. With adb instead:
+`adb shell cmd role add-role-holder android.app.role.HOME app.tvhome.starwars 0` (Android 10 or newer) or
+`adb shell cmd package set-home-activity app.tvhome.starwars/.HomeAlias` (Android 7 to 9). The details, and how to
+switch back, are in [GUIDE.md](GUIDE.md), section 4.
 
 ## The remote
 
@@ -72,16 +79,19 @@ command with your old launcher's package, or uninstall Star Wars TV. More ways, 
 |---|---|---|---|---|
 | Left / Right | fly to the next app | pick a lightsaber | pick a bounty puck | jump to the next place |
 | Down | the Jedi Temple | the camp | the bridge | |
-| Up | Customise | back to the cockpit | back to the Jedi Temple | back to the camp |
+| Up | All apps, Inputs, Customise (Left / Right, then OK) | back to the cockpit | back to the Jedi Temple | back to the camp |
 | OK | jump to hyperspace and open the app | open the film | open the season or the film | open the series or the film |
 | Back | | back to the cockpit | back to the Jedi Temple | back to the camp |
 | Home | | back to the cockpit | back to the cockpit | back to the cockpit |
 
 ## What it does and doesn't do
 
-- **No permissions.** The manifest asks for none: no internet, no accessibility service, nothing at boot. The page and
+- **No permissions.** The manifest asks for none: no internet, nothing at boot. The page and
   its pictures are inside the app, shown in a full-screen WebView.
-- It looks up the TV's apps and HDMI inputs (for the cockpit and the Customise panel) and opens them with ordinary intents.
+- **One optional helper, off unless you turn it on.** The Home button helper is an accessibility service, because
+  that's the only way an app can notice the TV's own home screen coming up. It's told only when one of the TV's other
+  home screens comes to the front: it can't read the screen, never sees a key press, and sends nothing anywhere.
+- It looks up the TV's apps and HDMI inputs (for the cockpit, All apps and the Customise panel) and opens them with ordinary intents.
 - Films and series open through the app you chose (its link for the title, or its search) or through the TV's own search.
 - Your choices are kept by the app on the TV. Nothing leaves the TV.
 - The release build offers itself as a home screen but changes nothing on its own: it's Home only once you pick it.

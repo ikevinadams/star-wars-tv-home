@@ -22,7 +22,7 @@ A fan-made project for personal use. Not affiliated with or endorsed by Lucasfil
 
 - **The dark side (three steps down):** Vader stands at the windows of a Star Destroyer's bridge. Four stories, in story order: Obi-Wan Kenobi, Andor seasons 1 and 2, and Rogue One. Each has its own place outside: Mustafar, Coruscant at night, the Death Star being built, and Scarif. Moving to the next is a hop through hyperspace seen through the glass, the bridge trembling and the room's light changing with the place. OK jumps all the way and opens it.
 
-- **Customise:** press Up in the cockpit and **Customise** lights up at the top; OK opens a panel to pick the apps and where the films and series open. It also opens by itself the first time.
+- **All apps, Inputs and Customise:** press Up in the cockpit and three icons light up at the top. **All apps** has every app on the TV, its HDMI inputs and TV settings; **Inputs** just the HDMI inputs; **Customise** picks the cockpit's apps and where the films and series open, and makes Star Wars TV your Home screen. Customise also opens by itself the first time.
 
 - **Smoothness:** on an ordinary 1080p TV (tested on a MediaTek TV with 1.8 GB of memory), about 60 frames per second in the Jedi Temple, at the camp and on the bridge, and about 36 in the cockpit, whose moving starfield that TV draws on its processor.
 
@@ -74,31 +74,53 @@ Accept the "Allow USB debugging?" prompt on the TV the first time.
 
 ## 4. Make it your home screen (optional)
 
-You can simply open Star Wars TV from your apps. To make the remote's Home button go to it:
+You can simply open Star Wars TV from your apps. To make the remote's Home button go to it, set it up on the TV: open Customise (section 6) and choose **Make it your Home screen**. The first time Star Wars TV starts, it comes up by itself after Customise. There are two steps:
 
-- If the TV asks which home app to use after you press Home, pick **Star Wars TV**, then **Always**.
+1. **Set it as the TV's Home app.** **Ask the TV** shows Android's own question (Android 10 and newer): pick **Star Wars TV**. On some older TVs the button opens a Home app setting instead; and if the TV asks which Home app to use when you press Home, pick **Star Wars TV**, then **Always**. Some TVs don't offer any of this; then go on to step 2.
 
-- Most Android TV and Google TV models never ask. Use adb (see Option B), as follows.
+2. **Turn on the Home button helper.** Many TVs keep sending Home to their own home screen even after another Home app is chosen: Google TV, Xiaomi's PatchWall, Fire TV and others. Choose **Open Accessibility settings**, pick **Star Wars TV Home button** and turn it on. From then on, whenever the TV's own home screen comes up, Star Wars TV comes straight back over it (you may see the old one for a moment).
 
-First note your current launcher, so you can switch back later:
+    The TV warns you about what an accessibility service could do. This one is set up to be told only when one of the TV's other home screens comes to the front: it can't read the screen, never sees a key press, and sends nothing anywhere. All of it is in `starwars-tv/app/src/main/java/app/tvhome/starwars/HomeButtonService.java`. To stop it, turn it off in the same place.
+
+    - **The switch is greyed out ("Restricted setting"), on Android 13 and newer:** Android holds this back for apps installed from a file. Open Settings → Apps → Star Wars TV, choose **Allow restricted settings** from its menu, then try again. If your TV has no such menu, allow it with adb: `adb shell appops set app.tvhome.starwars ACCESS_RESTRICTED_SETTINGS allow`.
+    - **No Accessibility settings on your TV:** turn it on with adb, below.
+
+**With adb from a computer** (see Option B). First note your current launcher, so you can switch back later:
 
 ```bash
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 ```
 
-Switch to Star Wars TV on Android 10 or newer:
+Make Star Wars TV the Home app on Android 10 or newer:
 
 ```bash
 adb shell cmd role add-role-holder android.app.role.HOME app.tvhome.starwars 0
 ```
 
-Switch to Star Wars TV on Android 7 to 9:
+On Android 7 to 9:
 
 ```bash
 adb shell cmd package set-home-activity app.tvhome.starwars/.HomeAlias
 ```
 
-To switch back, run the same command with your old launcher's package name (from the first command), or simply uninstall Star Wars TV:
+Turn the Home button helper on. First see which accessibility services are on already:
+
+```bash
+adb shell settings get secure enabled_accessibility_services
+```
+
+If that prints `null`, there are none:
+
+```bash
+adb shell settings put secure enabled_accessibility_services app.tvhome.starwars/.HomeButtonService
+adb shell settings put secure accessibility_enabled 1
+```
+
+Otherwise put back what it printed, then a colon, then `app.tvhome.starwars/.HomeButtonService`, so the others stay on.
+
+Some guides switch the stock launcher off instead (`pm disable-user`). The helper leaves it alone on purpose: on some TVs switching it off stops remote buttons that only the stock launcher answered (the Input button on Xiaomi sets), and on some TCL sets with Android 14 it has left the TV restarting over and over. [cleanyourtv](https://github.com/Gathin23/cleanyourtv) keeps notes for each model if you want to go that way.
+
+To switch back, turn the helper off (Settings → Accessibility), run the Home app command with your old launcher's package name (from the first command), or simply uninstall Star Wars TV:
 
 ```bash
 adb uninstall app.tvhome.starwars
@@ -110,19 +132,21 @@ When you're done with adb, turn USB / Network debugging off again.
 
 - **Left / Right:** fly to the next app, pick the next lightsaber or bounty puck, or hop to the next place from the bridge.
 
-- **Down / Up:** cockpit → Jedi Temple → camp → bridge, and back. In the cockpit, **Up** lights up **Customise** at the top; OK there opens it.
+- **Down / Up:** cockpit → Jedi Temple → camp → bridge, and back. In the cockpit, **Up** lights up three icons at the top: **All apps**, **Inputs** and **Customise**. Left / Right picks one, OK opens it, Down goes back.
 
 - **OK:** jump to hyperspace and open the selected app, or open the selected film or series. An HDMI input in the cockpit (a PlayStation, say) switches the TV to it.
 
-- **Back:** up one section, or out of the Customise panel. In the cockpit it closes the app (if Star Wars TV is your home screen, it does nothing).
+- **Back:** up one section, or out of a panel. In the cockpit it closes the app (if Star Wars TV is your home screen, or the Home button helper is on, it does nothing).
 
 - **Home:** back to the cockpit, from anywhere.
+
+- **All apps:** every app on the TV (the ones you watch or play first, then the TV's own tools), its HDMI inputs and **TV settings**, as tiles. OK opens one. **Inputs** shows just the HDMI inputs.
 
 When it starts, the screen fades in from black over a second or two while it prepares all four sections.
 
 ## 6. Make it yours
 
-**On the TV.** In the cockpit, press **Up**, then **OK** on **Customise**. The panel opens (it also opens by itself the first time):
+**On the TV.** In the cockpit, press **Up**, **Right** to **Customise**, then **OK**. The panel opens (it also opens by itself the first time):
 
 - **The apps:** every app on your TV and every HDMI input, as tiles. OK adds one to the cockpit (it gets a number: its place from the left) or takes it off. Six at most.
 - **The films and series open in:**
@@ -130,12 +154,17 @@ When it starts, the screen fades in from black over a second or two while it pre
   - **Your TV's search, any country:** the TV's own search for the title. On Google TV it lists where the title streams where you live; on older Android TV sets it shows the title's results (trailers, related titles) from the apps that take part in search. The safe choice outside India.
   - **Any app you picked, its search:** opens that app's search for the title (or the app itself, if it doesn't take searches).
 - **Done** (or Back) keeps it; **Start again** goes back to the starting apps.
+- **Make it your Home screen:** the two steps in section 4.
 
 The choices are kept by the app on the TV, so they survive restarts and updates.
 
 **In the files.** `starwars/config.js` is the starting point for every new install: the apps (`dock`), where the titles open (`films`), direct links per app (`links`), and whether the panel opens by itself the first time (`askOnFirstRun`; set it to `false` once the file is already set up for your TV). To send the titles straight into your service, add a block of links for it, keyed by the titles exactly as the JioHotstar block names them ("The Phantom Menace" … "Rogue One: A Star Wars Story", seasons as "The Mandalorian, Season 1"), with the links that service's website gives, set `films` to its package, and rebuild (section 9). [`PROMPT.md`](PROMPT.md) has a coding assistant find those links for your country and do the rest.
 
 ## 7. Troubleshooting
+
+- **The remote's Home button goes to the TV's own home screen:** turn on the Home button helper (section 4, step 2).
+
+- **An app isn't in the cockpit:** open it from **All apps** (Up, then OK on the first icon). **TV settings** is there too.
 
 - **A title opens on "Who's watching?":** JioHotstar asks for a profile when it wasn't already running. Pick one and the title starts.
 
@@ -390,7 +419,7 @@ Preview everything in Chrome first (screenshots of each section), then put it on
 | `starwars/index.html` | The whole home screen (one page). Preview it with `python3 -m http.server 8780 --directory starwars` and open `http://localhost:8780/`; add `?tv` to see the TV version. Jump around with `#saga`, `#mando`, `#dark`, `#app=0..5`, `#f=0..5`, `#m=0..3`, `#d=0..3`, and `#cockpit2` for the second cockpit. In a browser the Customise panel shows a sample list of apps. |
 | `starwars/config.js` | The starting apps, where the titles open, and the direct links (section 6). |
 | `starwars/tools/` | The picture tools: `cockpit.py 1` and `cockpit.py 2` (the cockpits, windows cut out), `hall.py`, `mando.py` (the camp and the holograms), `hilts.py`, `dark.py` (the bridge cut out from the green, and the four views lined up with it). They read the originals from `starwars/src/`: unzip the assets zip's `src/` there first. `tv_assets.py` (the TV copy) is run by `build.sh`. |
-| `starwars-tv/` | The Android TV app (Java, no libraries): `MainActivity.java` is the WebView, the asset server and the bridge (`TV.launch`, `TV.openFilm`, `TV.search`, `TV.apps`, `TV.inputs`, `TV.icon`). |
+| `starwars-tv/` | The Android TV app (Java, no libraries): `MainActivity.java` is the WebView, the asset server and the bridge (`TV.launch`, `TV.openFilm`, `TV.search`, `TV.apps`, `TV.inputs`, `TV.icon`, `TV.openSettings`, `TV.homeState`, `TV.askHome`, `TV.helperSettings`); `HomeButtonService.java` is the optional Home button helper. |
 | `build.sh` | `./build.sh` builds the APK; `./build.sh install` also installs it on the TV adb is connected to. |
 
 **You need:** JDK 17 and the Android SDK (platform 35; Android Studio has both), Python 3 with Pillow and NumPy, and Node.js (it checks the page's script before a build).
